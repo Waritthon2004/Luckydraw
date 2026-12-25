@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const ITEMS = [
   { href: "/", label: "เลข 2 หลัก" },
   { href: "/bingo", label: "บิงโก" },
+  { href: "/host", label: "เจ้าภาพ" },
 ];
 
 export default function Menu() {

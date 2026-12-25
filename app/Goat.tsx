@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 export type Mood = "idle" | "rolling" | "happy";
 
 const INK = "#4a3150";
@@ -5,9 +7,19 @@ const HORN = "#e3c08f";
 const HOOF = "#7d5f78";
 const PINK = "#ff9aa8";
 
-type Props = { digit: string; mood: Mood; fur: string; wool: string };
+type Props = {
+  mood: Mood;
+  fur: string;
+  wool: string;
+  /** ข้อความบนป้าย */
+  digit?: string;
+  /** ที่อยู่รูปถ่าย ถ้าใส่จะแสดงแทนข้อความ */
+  photo?: string;
+  crown?: boolean;
+};
 
-export default function Goat({ digit, mood, fur, wool }: Props) {
+export default function Goat({ digit = "", photo, crown = false, mood, fur, wool }: Props) {
+  const clipId = useId();
   const line = { stroke: INK, strokeWidth: 5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
   return (
@@ -37,6 +49,12 @@ export default function Goat({ digit, mood, fur, wool }: Props) {
         fill={wool}
         {...line}
       />
+      {crown && (
+        <>
+          <path d="M80 34L72-8l21 15l17-25l17 25l21-15l-8 42q-30 9-60 0z" fill="#ffd23f" {...line} />
+          <circle cx="110" cy="20" r="6" fill="#c93a63" />
+        </>
+      )}
       <ellipse cx="110" cy="122" rx="31" ry="21" fill={wool} />
       <ellipse cx="66" cy="106" rx="10" ry="7" fill={PINK} />
       <ellipse cx="154" cy="106" rx="10" ry="7" fill={PINK} />
@@ -52,23 +70,46 @@ export default function Goat({ digit, mood, fur, wool }: Props) {
       )}
       <path d="M102 111h16l-8 8z" fill={INK} {...line} strokeWidth={4} />
       <path d="M110 119v5M98 125q6 7 12-1q6 8 12 1" fill="none" {...line} strokeWidth={4} />
-      {/* ป้ายเลขที่พุง */}
-      <rect x="58" y="152" width="104" height="108" rx="26" fill="#fffdf6" {...line} />
-      <text
-        className={digit.length > 1 ? "digit small" : "digit"}
-        x="110"
-        y="212"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fill={INK}
-      >
-        {digit}
-      </text>
-      {/* เครา */}
-      <path d="M95 146q1 18 15 26q14-8 15-26q-15 7-30 0z" fill={wool} {...line} strokeWidth={4} />
+      {/* ป้ายที่พุง: รูปถ่ายหรือตัวเลข */}
+      {photo ? (
+        <>
+          <clipPath id={clipId}>
+            <rect x="45" y="150" width="130" height="122" rx="22" />
+          </clipPath>
+          <rect x="45" y="150" width="130" height="122" rx="22" fill="#fffdf6" />
+          <image
+            href={photo}
+            x="45"
+            y="150"
+            width="130"
+            height="122"
+            preserveAspectRatio="xMidYMin slice"
+            clipPath={`url(#${clipId})`}
+          />
+          <rect x="45" y="150" width="130" height="122" rx="22" fill="none" {...line} />
+        </>
+      ) : (
+        <>
+          <rect x="58" y="152" width="104" height="108" rx="26" fill="#fffdf6" {...line} />
+          <text
+            className={digit.length > 1 ? "digit small" : "digit"}
+            x="110"
+            y="212"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill={INK}
+          >
+            {digit}
+          </text>
+        </>
+      )}
+      {/* เครา: ซ่อนตอนถือรูป จะได้ไม่บังหน้า */}
+      {!photo && (
+        <path d="M95 146q1 18 15 26q14-8 15-26q-15 7-30 0z" fill={wool} {...line} strokeWidth={4} />
+      )}
       {/* กีบเท้า */}
-      <rect x="38" y="194" width="32" height="27" rx="11" fill={HOOF} {...line} />
-      <rect x="150" y="194" width="32" height="27" rx="11" fill={HOOF} {...line} />
+      <rect x={photo ? 25 : 38} y={photo ? 212 : 194} width="32" height="27" rx="11" fill={HOOF} {...line} />
+      <rect x={photo ? 163 : 150} y={photo ? 212 : 194} width="32" height="27" rx="11" fill={HOOF} {...line} />
     </svg>
   );
 }
